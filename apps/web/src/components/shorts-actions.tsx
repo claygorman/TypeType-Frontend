@@ -1,6 +1,7 @@
-import { Clock3, MessageCircle, Share2, ThumbsDown, ThumbsUp } from "lucide-react";
+import { Clock3, EyeOff, MessageCircle, Share2, ThumbsDown, ThumbsUp } from "lucide-react";
 import { useRef, useState } from "react";
 import { useAuth } from "../hooks/use-auth";
+import { useBlocked } from "../hooks/use-blocked";
 import { useShareUrl } from "../hooks/use-share-url";
 import { useVideoReaction, type VideoReaction } from "../hooks/use-video-reaction";
 import { useWatchLaterPlaylist } from "../hooks/use-watch-later-playlist";
@@ -32,6 +33,7 @@ export function ShortsActions({
   const shareAnchorRef = useRef<HTMLButtonElement>(null);
   const { reaction, press, isPending: reactionPending } = useVideoReaction(stream.id);
   const watchLater = useWatchLaterPlaylist();
+  const { addVideo } = useBlocked();
 
   const savedForLater = watchLater.isInWatchLater(stream.id);
 
@@ -49,6 +51,13 @@ export function ShortsActions({
   async function toggleWatchLater() {
     if (!requireAuth()) return;
     await watchLater.toggle(toWatchLaterPayload(stream));
+  }
+
+  // Hides this short everywhere (same as "Block video" on video cards). The feed's
+  // blocked filter drops it, so the next short slides into place.
+  function hideShort() {
+    if (!requireAuth()) return;
+    addVideo.mutate({ url: stream.id, global: false });
   }
 
   return (
@@ -94,6 +103,15 @@ export function ShortsActions({
         compact={compact}
         onClick={() => setShareOpen(true)}
       />
+      {isAuthed && (
+        <ShortsActionButton
+          icon={EyeOff}
+          label={m.watch_block_video()}
+          disabled={addVideo.isPending}
+          compact={compact}
+          onClick={hideShort}
+        />
+      )}
       {shareOpen && (
         <ShareSheet
           anchorEl={shareAnchorRef.current}
