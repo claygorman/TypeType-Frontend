@@ -73,7 +73,7 @@ export function ShortsPlayerShell({ targetUrl }: Props) {
     useAuthenticatedStream,
     streamEnabled,
   );
-  useShortsHistory(active, Boolean(stream) && !streamLoading && !streamError);
+  useShortsHistory(active, Boolean(stream) && !streamLoading && !streamError, playerRef);
 
   useShortsRouteSync({
     targetUrl,
