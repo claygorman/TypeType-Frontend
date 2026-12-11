@@ -2,6 +2,7 @@ import { Clock3, EyeOff, MessageCircle, Share2, Star } from "lucide-react";
 import { useRef, useState } from "react";
 import { useAuth } from "../hooks/use-auth";
 import { useBlocked } from "../hooks/use-blocked";
+import { useBlockedFilter } from "../hooks/use-blocked-filter";
 import { useFavoriteStatus } from "../hooks/use-favorite-status";
 import { useShareUrl } from "../hooks/use-share-url";
 import { useWatchLaterPlaylist } from "../hooks/use-watch-later-playlist";
@@ -15,6 +16,7 @@ import { ShortsActionButton } from "./shorts-action-button";
 type Props = {
   stream: VideoStream;
   onOpenComments: () => void;
+  onHidden?: () => void;
   className?: string;
   compact?: boolean;
   showComments?: boolean;
@@ -23,6 +25,7 @@ type Props = {
 export function ShortsActions({
   stream,
   onOpenComments,
+  onHidden,
   className,
   compact,
   showComments = true,
@@ -39,6 +42,8 @@ export function ShortsActions({
   } = useFavoriteStatus(stream.id);
   const watchLater = useWatchLaterPlaylist();
   const { addVideo } = useBlocked();
+  const { findBlockedVideo } = useBlockedFilter();
+  const hidden = findBlockedVideo(stream) !== undefined;
 
   const savedForLater = watchLater.isInWatchLater(stream.id);
 
@@ -63,11 +68,12 @@ export function ShortsActions({
     await watchLater.toggle(toWatchLaterPayload(stream));
   }
 
-  // Hides this short everywhere (same as "Block video" on video cards). The feed's
-  // blocked filter drops it, so the next short slides into place.
+  // Blocks this short (same as "Block video" on video cards) and moves on. The
+  // short in the page URL is pinned in the list, so the feed filter alone
+  // would leave it on screen.
   function hideShort() {
-    if (!requireAuth()) return;
-    addVideo.mutate({ url: stream.id, global: false });
+    if (!requireAuth() || hidden) return;
+    addVideo.mutate({ url: stream.id, global: false }, { onSuccess: () => onHidden?.() });
   }
 
   return (
@@ -110,7 +116,8 @@ export function ShortsActions({
         <ShortsActionButton
           icon={EyeOff}
           label={m.watch_block_video()}
-          disabled={addVideo.isPending}
+          active={hidden}
+          disabled={addVideo.isPending || hidden}
           compact={compact}
           onClick={hideShort}
         />

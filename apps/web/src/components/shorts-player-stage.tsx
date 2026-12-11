@@ -167,6 +167,7 @@ export function ShortsPlayerStage({
               <ShortsActions
                 stream={current}
                 onOpenComments={onOpenComments}
+                onHidden={onNext}
                 showComments={showComments}
                 className="absolute bottom-24 right-2 z-30 lg:hidden"
                 compact
@@ -178,6 +179,7 @@ export function ShortsPlayerStage({
               <ShortsActions
                 stream={current}
                 onOpenComments={onOpenComments}
+                onHidden={onNext}
                 showComments={showComments}
               />
             )}
