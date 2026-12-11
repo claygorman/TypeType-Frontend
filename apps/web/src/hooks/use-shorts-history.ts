@@ -1,14 +1,20 @@
-import { useEffect, useRef } from "react";
+import { type RefObject, useEffect, useRef } from "react";
 import type { VideoStream } from "../types/stream";
 import { useAuth } from "./use-auth";
 import { useHistory } from "./use-history";
 
-const RECORD_AFTER_MS = 3_000;
+const WATCHED_AFTER_SECONDS = 10;
+const POLL_MS = 500;
 
 // Shorts were never added to watch history, so the Shorts feed (which skips
-// history) kept serving the same ones. Record a short once it has been on
-// screen and loaded for a few seconds, like the watch page does on open.
-export function useShortsHistory(active: VideoStream | undefined, ready: boolean): void {
+// history) kept serving the same ones. Count a short as watched after 10 s of
+// actual playback, or half of it when it is shorter. Paused or loading time
+// does not count, so swiping past a short leaves it in the feed.
+export function useShortsHistory(
+  active: VideoStream | undefined,
+  ready: boolean,
+  playerRef: RefObject<HTMLElement | null>,
+): void {
   const { isAuthed } = useAuth();
   const { add } = useHistory();
   const addRef = useRef(add.mutate);
@@ -18,7 +24,17 @@ export function useShortsHistory(active: VideoStream | undefined, ready: boolean
   useEffect(() => {
     if (!isAuthed || !ready || !active) return;
     if (recordedRef.current === active.id) return;
-    const timer = window.setTimeout(() => {
+    const needed =
+      active.duration > 0
+        ? Math.min(WATCHED_AFTER_SECONDS, active.duration / 2)
+        : WATCHED_AFTER_SECONDS;
+    let playedSeconds = 0;
+    const timer = window.setInterval(() => {
+      const video = playerRef.current?.querySelector("video");
+      if (!video || video.paused || video.ended || video.readyState < 3) return;
+      playedSeconds += POLL_MS / 1000;
+      if (playedSeconds < needed) return;
+      window.clearInterval(timer);
       recordedRef.current = active.id;
       addRef.current({
         url: active.id,
@@ -30,9 +46,9 @@ export function useShortsHistory(active: VideoStream | undefined, ready: boolean
         duration: active.duration,
         publishedAt: active.publishedAt,
         viewCount: active.views,
-        progress: 0,
+        progress: Math.round(video.currentTime),
       });
-    }, RECORD_AFTER_MS);
-    return () => window.clearTimeout(timer);
-  }, [active, isAuthed, ready]);
+    }, POLL_MS);
+    return () => window.clearInterval(timer);
+  }, [active, isAuthed, playerRef, ready]);
 }

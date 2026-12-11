@@ -7,6 +7,7 @@ import { useInstance } from "../hooks/use-instance";
 import { useSettings } from "../hooks/use-settings";
 import { useShortsActiveStream } from "../hooks/use-shorts-active-stream";
 import { useShortsFeed } from "../hooks/use-shorts-feed";
+import { useShortsHistory } from "../hooks/use-shorts-history";
 import { useShortsPrefetch } from "../hooks/use-shorts-prefetch";
 import { useShortsRouteFeed } from "../hooks/use-shorts-route-feed";
 import { useShortsRouteSync } from "../hooks/use-shorts-route-sync";
@@ -73,6 +74,7 @@ export function ShortsPlayerShell({ targetUrl }: Props) {
     useAuthenticatedStream,
     streamEnabled,
   );
+  useShortsHistory(active, Boolean(stream) && !streamLoading && !streamError, playerRef);
 
   useShortsRouteSync({
     targetUrl,
