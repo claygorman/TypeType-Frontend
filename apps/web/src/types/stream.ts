@@ -39,6 +39,10 @@ export type VideoStream = {
   hlsUrl?: string;
   offlineMediaUrl?: string;
   offlineMediaType?: string;
+  offlineMediaHeight?: number;
+  offlineMediaFps?: number;
+  offlineMediaCodec?: string;
+  offlineMediaSizeBytes?: number;
   tags?: string[];
   category?: string;
   shortDescription?: string;

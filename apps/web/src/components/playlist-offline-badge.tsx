@@ -1,4 +1,5 @@
 import { HardDrive, LoaderCircle, Pause, TriangleAlert } from "lucide-react";
+import { playlistOfflineBadgeTitle } from "../lib/playlist-offline";
 import { m } from "../paraglide/messages.js";
 import type { PlaylistOfflineVideo } from "../types/playlist";
 
@@ -27,7 +28,7 @@ export function PlaylistOfflineBadge({ video }: Props) {
     <span
       role="img"
       aria-label={label}
-      title={video.error ? `${label}: ${video.error}` : label}
+      title={video.error ? `${label}: ${video.error}` : (playlistOfflineBadgeTitle(video) ?? label)}
       className={`inline-flex h-5 w-5 items-center justify-center rounded-full bg-black/80 ring-1 ring-white/25 backdrop-blur ${
         video.status === "failed" ? "text-danger" : "text-white"
       }`}

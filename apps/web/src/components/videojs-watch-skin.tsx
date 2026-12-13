@@ -20,6 +20,7 @@ import {
 import {
   SkinCaptionsButton,
   SkinCinemaButton,
+  SkinServerCopyStatus,
   SkinTrackButton,
   SkinWebFullscreenButton,
 } from "./videojs-watch-buttons";
@@ -119,6 +120,9 @@ export function VideoJsWatchSkin({
               className={options.flat ? group : `${BAR_PILL} px-1`}
             >
               <span ref={setBarSlot} className="flex items-center" />
+              <span className="contents @max-sm:hidden">
+                <SkinServerCopyStatus />
+              </span>
               <SkinCaptionsButton />
               <VideoJsWatchSettings
                 danmaku={options.danmaku}

@@ -25,7 +25,7 @@ export type DownloadOption = {
   estimated: boolean;
 };
 
-function formatBytes(bytes: number): string {
+export function formatBytes(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes <= 0) return m.ui_unknown_size();
   const units = ["B", "KB", "MB", "GB"];
   let value = bytes;

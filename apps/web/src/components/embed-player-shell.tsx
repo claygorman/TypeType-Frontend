@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { useOfflinePlaybackPublisher } from "../hooks/use-offline-playback-publisher";
 import { usePlayerError } from "../hooks/use-player-error";
 import {
   resolvePlayerRetryStartTime,
@@ -36,6 +37,7 @@ export function EmbedPlayerShell({
   });
   const isLive = stream.streamType === "live_stream" || stream.streamType === "audio_live_stream";
   const player = usePlayerError(stream, isLive);
+  useOfflinePlaybackPublisher(stream, player.offlineActive);
   const handleVolumeChange = useVolumeSync(update.mutate, settings);
 
   const positionRef = useRef(0);

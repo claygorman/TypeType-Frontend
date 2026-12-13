@@ -51,10 +51,17 @@ export type PlaylistOfflineVideo = {
   status: PlaylistOfflineStatus;
   sizeBytes: number | null;
   error: string | null;
+  /** Live progress, only while this video is the one downloading. */
+  progressPercent?: number | null;
+  etaSeconds?: number | null;
+  /** Height of the stored copy, only on ready videos. */
+  height?: number | null;
 };
 
 export type PlaylistOffline = {
   available: boolean;
   enabled: boolean;
   videos: PlaylistOfflineVideo[];
+  /** Sum of the sizes of this playlist's ready copies. */
+  readyBytes?: number;
 };

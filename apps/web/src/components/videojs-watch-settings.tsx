@@ -23,10 +23,12 @@ import {
 import { useEffect, useState } from "react";
 import { useVideoJsTextTrackVersion } from "../hooks/use-videojs-text-track-version";
 import { canBoost } from "../lib/audio-boost";
+import { offlineFormatLabel, offlineQualityLabel } from "../lib/playlist-offline";
 import { isSourceRendition, qualityOptionsBestFirst } from "../lib/video-js-quality-order";
 import { BAR_BUTTON, BAR_MENU_ITEM, BAR_MENU_POPUP } from "../lib/videojs-menu-classes";
 import { m } from "../paraglide/messages.js";
 import { useDanmakuStore } from "../stores/danmaku-store";
+import { useOfflinePlaybackStore } from "../stores/offline-playback-store";
 import { useSabrAudioStore } from "../stores/sabr-audio-store";
 import type { CaptionStyles } from "../types/user";
 import { VideoJsAccessibilitySubmenu } from "./videojs-accessibility-submenu";
@@ -85,6 +87,30 @@ function useLoop() {
       media.loop = value === ON;
       setLoop(value === ON);
     },
+  };
+}
+
+const OFFLINE_VALUE = "server-copy";
+const NO_CHANGE = () => undefined;
+
+// A server copy is one progressive file, so the player has no quality list; these rows still say what is playing,
+// each with its one checked choice.
+function useOfflineRows() {
+  const info = useOfflinePlaybackStore((state) => state.info);
+  if (!info) return null;
+  const quality = offlineQualityLabel(info);
+  if (!quality) return null;
+  const format = offlineFormatLabel(info);
+  return {
+    quality: {
+      value: OFFLINE_VALUE,
+      hint: quality,
+      options: [option(OFFLINE_VALUE, `${quality} · ${m.ui_offline_server_copy()}`)],
+      onChange: NO_CHANGE,
+    },
+    format: format
+      ? { value: OFFLINE_VALUE, options: [option(OFFLINE_VALUE, format)], onChange: NO_CHANGE }
+      : null,
   };
 }
 
@@ -171,6 +197,7 @@ function WatchSettingsRows({ danmaku, captionStyles, onCaptionStylesChange }: Pr
   });
   const renditions = usePlayer(selectQuality)?.videoRenditionList;
   const format = useFormatSection();
+  const offline = useOfflineRows();
   const speed = useSpeedValue();
   const audio = useAudioSection();
   useVideoJsTextTrackVersion();
@@ -189,7 +216,13 @@ function WatchSettingsRows({ danmaku, captionStyles, onCaptionStylesChange }: Pr
           onChange={quality.setValue}
         />
       )}
+      {!hasQuality && offline && (
+        <MenuSubmenu icon={SlidersHorizontal} label={m.player_quality()} {...offline.quality} />
+      )}
       {format && <MenuSubmenu icon={Film} label={m.player_format()} {...format} />}
+      {!format && offline?.format && (
+        <MenuSubmenu icon={Film} label={m.player_format()} {...offline.format} />
+      )}
       {speed && (
         <MenuGroupSubmenu
           icon={Gauge}

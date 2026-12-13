@@ -135,7 +135,7 @@ function PlaylistDetailPage() {
                   playFrom(shuffleByKey(sortedVideos, s)[0], s);
                 }}
               />
-              <PlaylistOfflineToggle playlistId={id} />
+              <PlaylistOfflineToggle playlistId={id} videos={allVideos} />
               <PlaylistSortMenu value={sortMode} onChange={setSortMode} />
             </>
           )}

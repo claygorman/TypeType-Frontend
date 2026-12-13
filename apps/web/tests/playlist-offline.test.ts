@@ -5,8 +5,14 @@ import {
   fetchPlaylistOffline,
 } from "../src/lib/api-playlist-offline";
 import {
+  formatOfflineEta,
+  offlineCopyTitle,
+  offlineFormatLabel,
   offlineMediaSrc,
+  offlineQualityLabel,
+  playlistOfflineBadgeTitle,
   playlistOfflinePollInterval,
+  playlistOfflineTitle,
   resolveOfflineMediaUrl,
   summarizePlaylistOffline,
 } from "../src/lib/playlist-offline";
@@ -30,7 +36,63 @@ test("summarizes progress and surfaces the pause reason", () => {
     video("failed", "boom"),
     video("none"),
   ]);
-  expect(summary).toEqual({ ready: 1, total: 4, pending: 2, pausedReason: PAUSED });
+  expect(summary).toMatchObject({
+    ready: 1,
+    total: 4,
+    pending: 2,
+    failed: 1,
+    pausedReason: PAUSED,
+  });
+  expect(summary.current?.status).toBe("downloading");
+});
+
+test("fills by ready videos plus the current video's progress, and not at all when idle", () => {
+  const downloading = { ...video("downloading"), progressPercent: 50 };
+  expect(
+    summarizePlaylistOffline([video("ready"), downloading, video("queued"), video("queued")])
+      .fraction,
+  ).toBeCloseTo(1.5 / 4);
+  expect(summarizePlaylistOffline([video("ready"), video("queued")]).fraction).toBe(0.5);
+  expect(summarizePlaylistOffline([video("ready"), video("failed")]).fraction).toBeNull();
+});
+
+test("button title lists count, size, the current download, the pause reason and failures", () => {
+  const current = {
+    ...video("downloading"),
+    url: "https://youtu.be/b",
+    progressPercent: 72,
+    etaSeconds: 24,
+  };
+  const data = {
+    available: true,
+    enabled: true,
+    readyBytes: 2.4 * 1024 ** 3,
+    videos: [video("ready"), current, video("queued", PAUSED), video("failed", "boom")],
+  };
+  const title = playlistOfflineTitle(data, new Map([["https://youtu.be/b", "My video"]]));
+  expect(title.split("\n")).toEqual([
+    "1 of 4 on the server · 2.40 GB",
+    `Downloading: My video — 72%, about ${formatOfflineEta(24)} left`,
+    PAUSED,
+    "1 failed",
+  ]);
+  const idle = playlistOfflineTitle({ available: true, enabled: true, videos: [video("queued")] });
+  expect(idle).toBe("0 of 1 on the server");
+});
+
+test("eta reads in seconds, minutes, then hours", () => {
+  expect(formatOfflineEta(24, "en")).toContain("24");
+  expect(formatOfflineEta(150, "en")).toContain("3");
+  expect(formatOfflineEta(3_900, "en")).toMatch(/1.*5/);
+});
+
+test("badge title shows height and size when ready, percent while downloading", () => {
+  const ready = { ...video("ready"), height: 1080, sizeBytes: 812 * 1024 ** 2 };
+  expect(playlistOfflineBadgeTitle(ready)).toBe("On the server · 1080p · 812 MB");
+  expect(playlistOfflineBadgeTitle({ ...video("downloading"), progressPercent: 72 })).toBe(
+    "Downloading — 72%",
+  );
+  expect(playlistOfflineBadgeTitle(video("downloading"))).toBeNull();
 });
 
 test("polls fast while downloading, slowly while paused, and stops when idle", () => {
@@ -102,4 +164,20 @@ test("treats a 404 as an instance without the feature", async () => {
   });
   status = 500;
   await expect(fetchPlaylistOffline("p1")).rejects.toThrow();
+});
+
+test("server copy labels name height, fps above 30, codec family and size", () => {
+  expect(offlineQualityLabel({ height: 1080, fps: 60 })).toBe("1080p60");
+  expect(offlineQualityLabel({ height: 1080, fps: 30 })).toBe("1080p");
+  expect(offlineQualityLabel({ height: null, fps: 60 })).toBeNull();
+  const info = { height: 1080, fps: 60, codec: "avc1.640028", sizeBytes: 766 * 1024 ** 2 };
+  expect(offlineFormatLabel(info)).toBe("H.264 1080p60");
+  expect(offlineFormatLabel({ ...info, codec: "vp09" })).toBe("VP9 1080p60");
+  expect(offlineFormatLabel({ ...info, codec: null })).toBeNull();
+  expect(offlineCopyTitle(info)).toBe(
+    "Playing from server copy · 1080p60 · 766 MB — seeking is instant",
+  );
+  expect(offlineCopyTitle({ height: null, fps: null, codec: null, sizeBytes: null })).toBe(
+    "Playing from server copy — seeking is instant",
+  );
 });

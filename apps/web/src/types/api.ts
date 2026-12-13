@@ -77,6 +77,10 @@ export type StreamResponse = {
   dashMpdUrl: string;
   offlineMediaUrl?: string | null;
   offlineMediaType?: string | null;
+  offlineMediaHeight?: number | null;
+  offlineMediaFps?: number | null;
+  offlineMediaCodec?: string | null;
+  offlineMediaSizeBytes?: number | null;
   originalAudioTrackId: string | null;
   preferredDefaultAudioTrackId: string | null;
   videoStreams: VideoStreamItem[];

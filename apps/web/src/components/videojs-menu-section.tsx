@@ -12,7 +12,11 @@ type SectionProps = {
   onChange: (value: string) => void;
 };
 
-type SubmenuProps = SectionProps & { icon: LucideIcon };
+type SubmenuProps = SectionProps & {
+  icon: LucideIcon;
+  /** Text shown on the row instead of the selected option's label. */
+  hint?: string;
+};
 
 export function RowLabel({ icon: Icon, label }: { icon: LucideIcon; label: string }) {
   return (
@@ -39,8 +43,8 @@ export function MenuSwitch({ on }: { on: boolean }) {
 
 // One row of the settings list, YouTube style: the setting and its current value; opening it swaps the list for the
 // choices, with a row back to the list.
-export function MenuSubmenu({ icon, label, value, options, onChange }: SubmenuProps) {
-  const current = options.find((option) => option.value === value)?.label ?? "";
+export function MenuSubmenu({ icon, label, value, options, onChange, hint }: SubmenuProps) {
+  const current = hint ?? options.find((option) => option.value === value)?.label ?? "";
   return (
     <Menu.Root>
       <Menu.Trigger className={`${BAR_MENU_ITEM} min-h-12`}>

@@ -34,6 +34,8 @@ type UsePlayerErrorReturn = {
   sabrEnabled: boolean;
   playerFailed: boolean;
   qualityFailed: boolean;
+  /** True while the server-side offline copy is the source playing. */
+  offlineActive: boolean;
   clearFailed: () => void;
   handleError: () => void;
   handleSeeking: (positionMs: number) => void;
@@ -268,6 +270,7 @@ export function usePlayerError(
     sabrEnabled,
     playerFailed: playerFailed || missingYoutubeLiveHls,
     qualityFailed,
+    offlineActive,
     clearFailed,
     handleError,
     handleSeeking: () => undefined,

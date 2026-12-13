@@ -1,21 +1,30 @@
 import { HardDrive, HardDriveDownload } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { usePlaylistOffline } from "../hooks/use-playlist-offline";
-import { summarizePlaylistOffline } from "../lib/playlist-offline";
+import { playlistOfflineTitle, summarizePlaylistOffline } from "../lib/playlist-offline";
 import { m } from "../paraglide/messages.js";
 import { ConfirmModal } from "./confirm-modal";
 
-type Props = { playlistId: string };
+type Props = {
+  playlistId: string;
+  /** The playlist's own videos, used to name the one downloading in the tooltip. */
+  videos?: ReadonlyArray<{ url: string; title: string }>;
+};
 
-export function PlaylistOfflineToggle({ playlistId }: Props) {
+export function PlaylistOfflineToggle({ playlistId, videos }: Props) {
   const { data, toggle } = usePlaylistOffline(playlistId);
   const [confirmingOff, setConfirmingOff] = useState(false);
   const [deleteFiles, setDeleteFiles] = useState(false);
+  const titles = useMemo(
+    () => new Map((videos ?? []).map((video) => [video.url, video.title])),
+    [videos],
+  );
   if (!data?.available) return null;
 
   const summary = summarizePlaylistOffline(data.videos);
   const progress = m.ui_offline_progress({ ready: summary.ready, total: summary.total });
   const Icon = data.enabled && summary.pending === 0 ? HardDrive : HardDriveDownload;
+  const fill = data.enabled ? summary.fraction : null;
 
   return (
     <>
@@ -29,13 +38,20 @@ export function PlaylistOfflineToggle({ playlistId }: Props) {
         aria-pressed={data.enabled}
         disabled={toggle.isPending}
         onClick={() => (data.enabled ? setConfirmingOff(true) : toggle.mutate({ enabled: true }))}
-        title={data.enabled ? m.ui_offline_keep() : undefined}
-        className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-medium text-xs transition-colors hover:bg-surface-strong disabled:opacity-60 ${
+        title={data.enabled ? playlistOfflineTitle(data, titles) : undefined}
+        className={`relative inline-flex items-center gap-1.5 overflow-hidden rounded-lg border px-3 py-1.5 font-medium text-xs transition-colors hover:bg-surface-strong disabled:opacity-60 ${
           data.enabled ? "border-accent text-fg" : "border-border-strong text-fg"
         }`}
       >
-        <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-        {data.enabled ? progress : m.ui_offline_keep()}
+        {fill !== null && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-0 rounded-[inherit] bg-accent/15 transition-[width] duration-700 ease-out"
+            style={{ width: `${(fill * 100).toFixed(1)}%` }}
+          />
+        )}
+        <Icon className="relative h-3.5 w-3.5" aria-hidden="true" />
+        <span className="relative">{data.enabled ? progress : m.ui_offline_keep()}</span>
       </button>
       {confirmingOff && (
         <ConfirmModal

@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { useBlockedFilter } from "../hooks/use-blocked-filter";
 import { useDeArrowBranding } from "../hooks/use-dearrow";
 import { useMobile } from "../hooks/use-mobile";
+import { useOfflinePlaybackPublisher } from "../hooks/use-offline-playback-publisher";
 import { usePlayerError } from "../hooks/use-player-error";
 import {
   resolvePlayerRetryStartTime,
@@ -115,6 +116,8 @@ export function WatchLayout({
     clearFailed: player.clearFailed,
     sabrEnabled: player.sabrEnabled,
   });
+  // Audio only swaps in its own source, so the server copy is not what plays then.
+  useOfflinePlaybackPublisher(stream, player.offlineActive && !audioOnly.src);
   const sabrConfig = useSabrPlaybackConfig(
     stream,
     player.sabrEnabled,
