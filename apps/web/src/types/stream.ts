@@ -37,6 +37,7 @@ export type VideoStream = {
   startPosition?: number;
   streamSegments?: StreamSegmentItem[];
   hlsUrl?: string;
+  offlineMediaUrl?: string;
   tags?: string[];
   category?: string;
   shortDescription?: string;

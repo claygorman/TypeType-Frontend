@@ -4,6 +4,7 @@ import { recordClientEvent } from "../lib/client-debug-log";
 import { sanitizeVideoContext } from "../lib/debug-sanitize";
 import { isIosDevice } from "../lib/ios-device";
 import { OfflinePlayerRecovery } from "../lib/offline-player-recovery";
+import { offlineMediaSrc } from "../lib/playlist-offline";
 import { detectProvider } from "../lib/provider";
 import { claimAutomaticSabrRecovery, resetAutomaticSabrRecovery } from "../lib/sabr-error-recovery";
 import { isServerAvailable } from "../lib/server-status";
@@ -73,6 +74,7 @@ export function usePlayerError(
   const [compatibilityFallback, setCompatibilityFallback] = useState(false);
   const [bilibiliVariant, setBilibiliVariant] = useState(0);
   const [playerFailed, setPlayerFailed] = useState(false);
+  const [offlineFailed, setOfflineFailed] = useState(false);
   const [retryKey, setRetryKey] = useState(0);
   const sabrRecoveryRef = useRef(false);
   const streamRefreshRef = useRef<StreamRefreshClaim>({ refreshedFor: null });
@@ -87,7 +89,11 @@ export function usePlayerError(
       ? bilibiliVariantCount(stream.videoOnlyStreams ?? [], stream.audioStreams ?? [])
       : 0;
   const isYoutubeLive = provider === "youtube" && isLive;
-  const sabrSelected = provider === "youtube" && !isLive;
+  // A copy kept on the server is played as one progressive file; if it fails, normal playback takes over.
+  const offlineMediaUrl = stream.offlineMediaUrl;
+  const offlineSrc = useMemo(() => offlineMediaSrc(offlineMediaUrl), [offlineMediaUrl]);
+  const offlineActive = offlineSrc !== null && !offlineFailed && !isLive;
+  const sabrSelected = provider === "youtube" && !isLive && !offlineActive;
   const sabrEnabled = sabrSelected && hasSabrPlayback(stream);
 
   const fallbackSrc = useMemo(
@@ -112,7 +118,8 @@ export function usePlayerError(
       bilibiliVariant,
     ],
   );
-  const manifestSrc: MediaSrc = sabrSelected ? SABR_PLACEHOLDER_SRC : fallbackSrc;
+  const manifestSrc: MediaSrc =
+    offlineActive && offlineSrc ? offlineSrc : sabrSelected ? SABR_PLACEHOLDER_SRC : fallbackSrc;
   const missingYoutubeLiveHls = isYoutubeLive && !stream.hlsUrl;
   const handleError = useCallback(() => {
     if (
@@ -124,7 +131,11 @@ export function usePlayerError(
       recordClientEvent("player.network_retry_waiting", { video: debugVideo });
       return;
     }
-    if (isYoutubeLive) {
+    if (offlineActive) {
+      recordClientEvent("player.offline_media_failed", { video: debugVideo });
+      setOfflineFailed(true);
+      setRetryKey((k) => k + 1);
+    } else if (isYoutubeLive) {
       recordClientEvent("player.hls_failed", { video: debugVideo });
       setPlayerFailed(true);
     } else if (sabrSelected) {
@@ -172,6 +183,7 @@ export function usePlayerError(
     }
   }, [
     debugVideo,
+    offlineActive,
     hlsEnabled,
     hlsFailed,
     isYoutubeLive,
@@ -216,6 +228,7 @@ export function usePlayerError(
 
   const reset = useCallback(() => {
     offlineRecoveryRef.current?.reset();
+    setOfflineFailed(false);
     setHlsFailed(false);
     setHighQualityFailed(false);
     setQualityFailed(false);
@@ -234,6 +247,7 @@ export function usePlayerError(
   useEffect(() => {
     if (playbackSourceId.length === 0) return;
     offlineRecoveryRef.current?.reset();
+    setOfflineFailed(false);
     setHlsFailed(false);
     setHighQualityFailed(false);
     setQualityFailed(false);
