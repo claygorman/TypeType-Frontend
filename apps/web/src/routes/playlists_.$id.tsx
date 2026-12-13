@@ -4,12 +4,14 @@ import { useMemo, useState } from "react";
 import { ConfirmModal } from "../components/confirm-modal";
 import { PlaylistActions } from "../components/playlist-actions";
 import { PlaylistGrid } from "../components/playlist-grid";
+import { PlaylistOfflineToggle } from "../components/playlist-offline-toggle";
 import { PlaylistRenameModal } from "../components/playlist-rename-modal";
 import { PlaylistSectionTabs } from "../components/playlist-section-tabs";
 import { PlaylistSortMenu } from "../components/playlist-sort-menu";
 import { useBlockedFilter } from "../hooks/use-blocked-filter";
 import { usePlaylist } from "../hooks/use-playlist";
 import { usePlaylistCollectionMeta } from "../hooks/use-playlist-collection-meta";
+import { usePlaylistOffline } from "../hooks/use-playlist-offline";
 import { usePlaylists } from "../hooks/use-playlists";
 import { useScopedValue } from "../hooks/use-scoped-value";
 import { randomShuffleSeed, shuffleByKey } from "../lib/playlist-shuffle";
@@ -26,6 +28,7 @@ function PlaylistDetailPage() {
   const { remove, removeVideo, rename, reorder } = usePlaylists();
   const { filter } = useBlockedFilter();
   const { data: playlist, isPending } = usePlaylist(id);
+  const { data: offline } = usePlaylistOffline(id);
   const [renaming, setRenaming] = useState(false);
   const [pendingRemove, setPendingRemove] = useState<PlaylistVideoItem | null>(null);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
@@ -132,6 +135,7 @@ function PlaylistDetailPage() {
                   playFrom(shuffleByKey(sortedVideos, s)[0], s);
                 }}
               />
+              <PlaylistOfflineToggle playlistId={id} />
               <PlaylistSortMenu value={sortMode} onChange={setSortMode} />
             </>
           )}
@@ -171,6 +175,7 @@ function PlaylistDetailPage() {
           videos={sortedVideos}
           reorderable={reorderable}
           listId={id}
+          offlineVideos={offline?.available ? offline.videos : undefined}
           onRemove={setPendingRemove}
           onReorder={(order) => reorder.mutate({ id, order })}
         />

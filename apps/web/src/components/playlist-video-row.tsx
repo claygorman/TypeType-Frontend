@@ -10,9 +10,11 @@ import { thumbnailCandidates } from "../lib/thumbnail-fallback";
 import { isVideoWatched } from "../lib/watch-progress";
 import { watchRouteSearch } from "../lib/watch-url";
 import { m } from "../paraglide/messages.js";
+import type { PlaylistOfflineVideo } from "../types/playlist";
 import type { VideoStream } from "../types/stream";
 import type { PlaylistVideoItem } from "../types/user";
 import { ChannelRouteLink } from "./channel-route-link";
+import { PlaylistOfflineBadge } from "./playlist-offline-badge";
 import { VideoCardFeedbackMenu } from "./video-card-feedback-menu";
 import { VideoProgressBar } from "./video-progress-bar";
 import { WatchedBadge } from "./watched-badge";
@@ -22,10 +24,18 @@ type Props = {
   onRemove: () => void;
   reorderable?: boolean;
   listId?: string;
+  offline?: PlaylistOfflineVideo;
   onDragStart?: (event: DragEvent) => void;
 };
 
-export function PlaylistVideoRow({ video, onRemove, reorderable, listId, onDragStart }: Props) {
+export function PlaylistVideoRow({
+  video,
+  onRemove,
+  reorderable,
+  listId,
+  offline,
+  onDragStart,
+}: Props) {
   const rawThumbnail = video.thumbnail.trim();
   const fallbackThumbnail = rawThumbnail.length > 0 ? proxyImage(rawThumbnail) : "";
   const branding = useDeArrowBranding(video.url, video.title, fallbackThumbnail, video.duration);
@@ -84,6 +94,11 @@ export function PlaylistVideoRow({ video, onRemove, reorderable, listId, onDragS
           {watched && (
             <span className="absolute top-2 left-2">
               <WatchedBadge />
+            </span>
+          )}
+          {offline && (
+            <span className="absolute bottom-1.5 left-1.5">
+              <PlaylistOfflineBadge video={offline} />
             </span>
           )}
           {video.duration > 0 && (

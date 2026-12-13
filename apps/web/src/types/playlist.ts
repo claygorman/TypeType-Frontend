@@ -43,3 +43,18 @@ export type ChannelPlaylistsResponse = {
   playlists: PublicPlaylistInfo[];
   nextpage: string | null;
 };
+
+type PlaylistOfflineStatus = "queued" | "downloading" | "ready" | "failed" | "none";
+
+export type PlaylistOfflineVideo = {
+  url: string;
+  status: PlaylistOfflineStatus;
+  sizeBytes: number | null;
+  error: string | null;
+};
+
+export type PlaylistOffline = {
+  available: boolean;
+  enabled: boolean;
+  videos: PlaylistOfflineVideo[];
+};

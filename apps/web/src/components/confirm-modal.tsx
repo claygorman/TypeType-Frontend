@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { type ReactNode, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { m } from "../paraglide/messages.js";
 
@@ -6,6 +6,7 @@ type Props = {
   title: string;
   description?: string;
   confirmLabel?: string;
+  children?: ReactNode;
   onConfirm: () => void;
   onCancel: () => void;
 };
@@ -14,6 +15,7 @@ export function ConfirmModal({
   title,
   description,
   confirmLabel = m.ui_delete(),
+  children,
   onConfirm,
   onCancel,
 }: Props) {
@@ -49,6 +51,7 @@ export function ConfirmModal({
           </p>
           {description && <p className="text-xs text-fg-muted">{description}</p>}
         </div>
+        {children}
         <div className="flex justify-end gap-2">
           <button
             type="button"

@@ -1,4 +1,5 @@
 import { type DragEvent, useState } from "react";
+import type { PlaylistOfflineVideo } from "../types/playlist";
 import type { PlaylistVideoItem } from "../types/user";
 import { PlaylistVideoRow } from "./playlist-video-row";
 
@@ -6,11 +7,20 @@ type Props = {
   videos: PlaylistVideoItem[];
   reorderable: boolean;
   listId: string;
+  offlineVideos?: PlaylistOfflineVideo[];
   onRemove: (video: PlaylistVideoItem) => void;
   onReorder: (order: string[]) => void;
 };
 
-export function PlaylistGrid({ videos, reorderable, listId, onRemove, onReorder }: Props) {
+export function PlaylistGrid({
+  videos,
+  reorderable,
+  listId,
+  offlineVideos,
+  onRemove,
+  onReorder,
+}: Props) {
+  const offlineByUrl = new Map(offlineVideos?.map((video) => [video.url, video]));
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [overIndex, setOverIndex] = useState<number | null>(null);
 
@@ -65,6 +75,7 @@ export function PlaylistGrid({ videos, reorderable, listId, onRemove, onReorder 
             onRemove={() => onRemove(video)}
             reorderable={reorderable}
             listId={listId}
+            offline={offlineByUrl.get(video.url)}
             onDragStart={(event) => handleDragStart(event, index)}
           />
         </li>
