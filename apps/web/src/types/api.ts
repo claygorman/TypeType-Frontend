@@ -76,6 +76,7 @@ export type StreamResponse = {
   hlsUrl: string;
   dashMpdUrl: string;
   offlineMediaUrl?: string | null;
+  offlineMediaType?: string | null;
   originalAudioTrackId: string | null;
   preferredDefaultAudioTrackId: string | null;
   videoStreams: VideoStreamItem[];

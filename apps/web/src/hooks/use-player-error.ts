@@ -91,7 +91,11 @@ export function usePlayerError(
   const isYoutubeLive = provider === "youtube" && isLive;
   // A copy kept on the server is played as one progressive file; if it fails, normal playback takes over.
   const offlineMediaUrl = stream.offlineMediaUrl;
-  const offlineSrc = useMemo(() => offlineMediaSrc(offlineMediaUrl), [offlineMediaUrl]);
+  const offlineMediaType = stream.offlineMediaType;
+  const offlineSrc = useMemo(
+    () => offlineMediaSrc(offlineMediaUrl, offlineMediaType),
+    [offlineMediaUrl, offlineMediaType],
+  );
   const offlineActive = offlineSrc !== null && !offlineFailed && !isLive;
   const sabrSelected = provider === "youtube" && !isLive && !offlineActive;
   const sabrEnabled = sabrSelected && hasSabrPlayback(stream);

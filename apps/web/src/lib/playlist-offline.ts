@@ -47,7 +47,10 @@ export function resolveOfflineMediaUrl(value: string, apiBase: string = API_BASE
   return new URL(value, apiBase).href;
 }
 
-export function offlineMediaSrc(value: string | undefined): MediaSrc | null {
+export function offlineMediaSrc(value: string | undefined, type?: string): MediaSrc | null {
   if (!value) return null;
-  return { src: resolveOfflineMediaUrl(value), type: "video/mp4" };
+  return {
+    src: resolveOfflineMediaUrl(value),
+    type: type === "video/webm" ? "video/webm" : "video/mp4",
+  };
 }

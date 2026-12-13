@@ -107,6 +107,7 @@ export function mapStreamResponse(response: StreamResponse, url: string): VideoS
     streamSegments: response.streamSegments.length > 0 ? response.streamSegments : undefined,
     hlsUrl: response.hlsUrl || undefined,
     offlineMediaUrl: response.offlineMediaUrl || undefined,
+    offlineMediaType: response.offlineMediaType || undefined,
     videoStreams: response.videoStreams,
     videoOnlyStreams: response.videoOnlyStreams,
     audioStreams: response.audioStreams,

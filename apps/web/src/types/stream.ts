@@ -38,6 +38,7 @@ export type VideoStream = {
   streamSegments?: StreamSegmentItem[];
   hlsUrl?: string;
   offlineMediaUrl?: string;
+  offlineMediaType?: string;
   tags?: string[];
   category?: string;
   shortDescription?: string;
