@@ -112,6 +112,10 @@ export function mapStreamResponse(response: StreamResponse, url: string): VideoS
     offlineMediaFps: response.offlineMediaFps || undefined,
     offlineMediaCodec: response.offlineMediaCodec || undefined,
     offlineMediaSizeBytes: response.offlineMediaSizeBytes || undefined,
+    offlineMediaSavedAt: response.offlineMediaSavedAt || undefined,
+    offlineMediaPlaylists: response.offlineMediaPlaylists?.length
+      ? response.offlineMediaPlaylists
+      : undefined,
     videoStreams: response.videoStreams,
     videoOnlyStreams: response.videoOnlyStreams,
     audioStreams: response.audioStreams,

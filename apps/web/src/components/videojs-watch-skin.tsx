@@ -7,6 +7,7 @@ import type { CaptionStyles } from "../types/user";
 import { VideoJsChapterMenu } from "./videojs-chapter-menu";
 import { VideoJsMiniControls } from "./videojs-mini-controls";
 import { SkinRemoteButtons } from "./videojs-remote-buttons";
+import { SkinServerCopyMenu } from "./videojs-server-copy-menu";
 import {
   SKIN_HIDDEN_WHEN_IDLE,
   SkinFrame,
@@ -20,7 +21,6 @@ import {
 import {
   SkinCaptionsButton,
   SkinCinemaButton,
-  SkinServerCopyStatus,
   SkinTrackButton,
   SkinWebFullscreenButton,
 } from "./videojs-watch-buttons";
@@ -121,7 +121,7 @@ export function VideoJsWatchSkin({
             >
               <span ref={setBarSlot} className="flex items-center" />
               <span className="contents @max-sm:hidden">
-                <SkinServerCopyStatus />
+                <SkinServerCopyMenu />
               </span>
               <SkinCaptionsButton />
               <VideoJsWatchSettings

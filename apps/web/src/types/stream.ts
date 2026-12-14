@@ -43,6 +43,8 @@ export type VideoStream = {
   offlineMediaFps?: number;
   offlineMediaCodec?: string;
   offlineMediaSizeBytes?: number;
+  offlineMediaSavedAt?: number;
+  offlineMediaPlaylists?: OfflineMediaPlaylist[];
   tags?: string[];
   category?: string;
   shortDescription?: string;
@@ -60,3 +62,6 @@ export type VideoStream = {
   parts?: StreamPartItem[];
   endScreenElements?: EndScreenItem[];
 };
+
+/** A playlist of the signed-in user that keeps this video on the server. */
+export type OfflineMediaPlaylist = { id: string; name: string };

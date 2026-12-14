@@ -81,6 +81,8 @@ export type StreamResponse = {
   offlineMediaFps?: number | null;
   offlineMediaCodec?: string | null;
   offlineMediaSizeBytes?: number | null;
+  offlineMediaSavedAt?: number | null;
+  offlineMediaPlaylists?: { id: string; name: string }[] | null;
   originalAudioTrackId: string | null;
   preferredDefaultAudioTrackId: string | null;
   videoStreams: VideoStreamItem[];

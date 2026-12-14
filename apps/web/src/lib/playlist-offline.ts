@@ -139,6 +139,8 @@ export function offlineCopyInfo(stream: VideoStream): OfflineCopyInfo {
     fps: stream.offlineMediaFps ?? null,
     codec: stream.offlineMediaCodec ?? null,
     sizeBytes: stream.offlineMediaSizeBytes ?? null,
+    savedAt: stream.offlineMediaSavedAt ?? null,
+    playlists: stream.offlineMediaPlaylists ?? [],
   };
 }
 
@@ -156,11 +158,25 @@ export function offlineFormatLabel(info: OfflineCopyInfo): string | null {
   return `${codec} ${quality}`;
 }
 
-export function offlineCopyTitle(info: OfflineCopyInfo): string {
-  const details = [offlineQualityLabel(info), info.sizeBytes ? formatBytes(info.sizeBytes) : null]
-    .filter(Boolean)
-    .join(" · ");
-  return details
-    ? m.ui_offline_server_copy_tip_details({ details })
-    : m.ui_offline_server_copy_tip();
+/** The copy's details on one line, like "1080p60 · H.264 · 766 MB"; null when nothing is known. */
+export function offlineCopySummary(info: OfflineCopyInfo): string | null {
+  const codec = info.codec ? (codecFamily(info.codec) ?? info.codec.toUpperCase()) : null;
+  const size = info.sizeBytes && info.sizeBytes > 0 ? formatBytes(info.sizeBytes) : null;
+  const parts = [offlineQualityLabel(info), codec, size].filter(Boolean);
+  return parts.length > 0 ? parts.join(" · ") : null;
+}
+
+/** Short localised date the copy was saved, such as "Dec 13, 2026"; null when unknown. */
+export function offlineSavedLabel(
+  savedAt: number | null,
+  locale: string = getLocale(),
+): string | null {
+  if (!savedAt || savedAt <= 0) return null;
+  return new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(savedAt));
+}
+
+/** The Playlists row value: the name when there is one playlist, otherwise how many. */
+export function offlinePlaylistsHint(playlists: readonly { name: string }[]): string {
+  const [only] = playlists;
+  return playlists.length === 1 && only ? only.name : String(playlists.length);
 }

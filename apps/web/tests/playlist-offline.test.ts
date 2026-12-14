@@ -6,10 +6,12 @@ import {
 } from "../src/lib/api-playlist-offline";
 import {
   formatOfflineEta,
-  offlineCopyTitle,
+  offlineCopySummary,
   offlineFormatLabel,
   offlineMediaSrc,
+  offlinePlaylistsHint,
   offlineQualityLabel,
+  offlineSavedLabel,
   playlistOfflineBadgeTitle,
   playlistOfflinePollInterval,
   playlistOfflineTitle,
@@ -170,14 +172,26 @@ test("server copy labels name height, fps above 30, codec family and size", () =
   expect(offlineQualityLabel({ height: 1080, fps: 60 })).toBe("1080p60");
   expect(offlineQualityLabel({ height: 1080, fps: 30 })).toBe("1080p");
   expect(offlineQualityLabel({ height: null, fps: 60 })).toBeNull();
-  const info = { height: 1080, fps: 60, codec: "avc1.640028", sizeBytes: 766 * 1024 ** 2 };
+  const info = {
+    height: 1080,
+    fps: 60,
+    codec: "avc1.640028",
+    sizeBytes: 766 * 1024 ** 2,
+    savedAt: null,
+    playlists: [],
+  };
   expect(offlineFormatLabel(info)).toBe("H.264 1080p60");
   expect(offlineFormatLabel({ ...info, codec: "vp09" })).toBe("VP9 1080p60");
   expect(offlineFormatLabel({ ...info, codec: null })).toBeNull();
-  expect(offlineCopyTitle(info)).toBe(
-    "Playing from server copy · 1080p60 · 766 MB — seeking is instant",
-  );
-  expect(offlineCopyTitle({ height: null, fps: null, codec: null, sizeBytes: null })).toBe(
-    "Playing from server copy — seeking is instant",
-  );
+  expect(offlineCopySummary(info)).toBe("1080p60 · H.264 · 766 MB");
+  expect(offlineCopySummary({ ...info, sizeBytes: null, codec: "vp09" })).toBe("1080p60 · VP9");
+  expect(offlineCopySummary({ height: null, fps: null, codec: null, sizeBytes: null })).toBeNull();
+});
+
+test("server copy details menu: saved date and the playlists row value", () => {
+  const savedAt = Date.UTC(2026, 11, 13, 12);
+  expect(offlineSavedLabel(savedAt, "en-US")).toBe("Dec 13, 2026");
+  expect(offlineSavedLabel(null)).toBeNull();
+  expect(offlinePlaylistsHint([{ name: "Music" }])).toBe("Music");
+  expect(offlinePlaylistsHint([{ name: "Music" }, { name: "Mixes" }, { name: "Talks" }])).toBe("3");
 });

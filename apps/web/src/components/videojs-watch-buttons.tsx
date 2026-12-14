@@ -3,16 +3,13 @@ import {
   Captions,
   CaptionsOff,
   Expand,
-  HardDrive,
   RectangleHorizontal,
   Shrink,
   SkipBack,
   SkipForward,
 } from "lucide-react";
-import { offlineCopyTitle } from "../lib/playlist-offline";
 import { BAR_BUTTON } from "../lib/videojs-menu-classes";
 import { m } from "../paraglide/messages.js";
-import { useOfflinePlaybackStore } from "../stores/offline-playback-store";
 import { useWatchLayoutStore } from "../stores/watch-layout-store";
 
 const ICON = "size-5";
@@ -105,22 +102,5 @@ export function SkinCaptionsButton() {
         </button>
       )}
     />
-  );
-}
-
-// A status, not a control: the same box as the bar buttons so it lines up, but no hover, focus or press.
-export function SkinServerCopyStatus() {
-  const info = useOfflinePlaybackStore((state) => state.info);
-  if (!info) return null;
-  const label = offlineCopyTitle(info);
-  return (
-    <span
-      role="img"
-      aria-label={label}
-      title={label}
-      className="inline-flex size-10 shrink-0 cursor-default items-center justify-center text-green-400"
-    >
-      <HardDrive className={ICON} aria-hidden="true" />
-    </span>
   );
 }
