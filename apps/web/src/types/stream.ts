@@ -10,7 +10,11 @@ import type {
 import type { StreamCollectionItem } from "./stream-collection";
 import type { StreamPartItem } from "./stream-parts";
 
+/** A copy of the video kept by the optional Server Copies service, played instead of streaming it. */
+export type ServerCopy = { mediaUrl: string; mimeType: string };
+
 export type VideoStream = {
+  serverCopy?: ServerCopy | null;
   id: string;
   title: string;
   thumbnail: string;

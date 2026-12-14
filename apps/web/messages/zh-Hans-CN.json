@@ -2673,5 +2673,6 @@
   "xmas_graphics_safari": "无需设置：Safari 始终开启",
   "xmas_graphics_help": "帮助",
   "xmas_graphics_continue": "已开启，继续",
-  "xmas_error": "游戏无法加载，请稍后再试。"
+  "xmas_error": "游戏无法加载，请稍后再试。",
+  "ui_server_copies_keep": "保存在服务器上"
 }

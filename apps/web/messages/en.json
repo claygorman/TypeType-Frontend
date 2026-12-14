@@ -2673,5 +2673,6 @@
   "xmas_graphics_safari": "Nothing to turn on: Safari always uses it",
   "xmas_graphics_help": "Help",
   "xmas_graphics_continue": "It is on, continue",
-  "xmas_error": "The game could not be loaded. Please try again later."
+  "xmas_error": "The game could not be loaded. Please try again later.",
+  "ui_server_copies_keep": "Keep on server"
 }

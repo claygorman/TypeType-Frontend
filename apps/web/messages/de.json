@@ -2673,5 +2673,6 @@
   "xmas_graphics_safari": "Nichts einzuschalten: Safari nutzt sie immer",
   "xmas_graphics_help": "Hilfe",
   "xmas_graphics_continue": "Alles bereit, weiter",
-  "xmas_error": "Das Spiel konnte nicht geladen werden. Bitte versuche es später erneut."
+  "xmas_error": "Das Spiel konnte nicht geladen werden. Bitte versuche es später erneut.",
+  "ui_server_copies_keep": "Auf dem Server behalten"
 }

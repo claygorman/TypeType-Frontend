@@ -7,6 +7,7 @@ import { PlaylistGrid } from "../components/playlist-grid";
 import { PlaylistRenameModal } from "../components/playlist-rename-modal";
 import { PlaylistSectionTabs } from "../components/playlist-section-tabs";
 import { PlaylistSortMenu } from "../components/playlist-sort-menu";
+import { ServerCopiesLink } from "../components/server-copies-link";
 import { useBlockedFilter } from "../hooks/use-blocked-filter";
 import { usePlaylist } from "../hooks/use-playlist";
 import { usePlaylistCollectionMeta } from "../hooks/use-playlist-collection-meta";
@@ -135,6 +136,7 @@ function PlaylistDetailPage() {
               <PlaylistSortMenu value={sortMode} onChange={setSortMode} />
             </>
           )}
+          <ServerCopiesLink playlistId={id} />
           <button
             type="button"
             onClick={() => setConfirmingDelete(true)}
