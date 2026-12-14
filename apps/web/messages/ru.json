@@ -1898,5 +1898,6 @@
   "xmas_graphics_safari": "",
   "xmas_graphics_help": "",
   "xmas_graphics_continue": "",
-  "xmas_error": "Не удалось загрузить игру. Повторите попытку позже."
+  "xmas_error": "Не удалось загрузить игру. Повторите попытку позже.",
+  "ui_server_copies_keep": "Хранить на сервере"
 }

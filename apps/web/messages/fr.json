@@ -2673,5 +2673,6 @@
   "xmas_graphics_safari": "Rien à activer : Safari l'utilise toujours",
   "xmas_graphics_help": "Aide",
   "xmas_graphics_continue": "C'est bon, continuer",
-  "xmas_error": "Le jeu n'a pas pu être chargé. Réessayez plus tard."
+  "xmas_error": "Le jeu n'a pas pu être chargé. Réessayez plus tard.",
+  "ui_server_copies_keep": "Garder sur le serveur"
 }

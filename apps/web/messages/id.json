@@ -1873,5 +1873,6 @@
   "xmas_graphics_safari": "",
   "xmas_graphics_help": "",
   "xmas_graphics_continue": "",
-  "xmas_error": "Game tidak dapat dimuat. Silakan coba lagi nanti."
+  "xmas_error": "Game tidak dapat dimuat. Silakan coba lagi nanti.",
+  "ui_server_copies_keep": "Simpan di server"
 }

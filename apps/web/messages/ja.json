@@ -1375,5 +1375,6 @@
   "xmas_graphics_safari": "",
   "xmas_graphics_help": "",
   "xmas_graphics_continue": "",
-  "xmas_error": "ゲームを読み込めませんでした。しばらくしてからもう一度お試しください。"
+  "xmas_error": "ゲームを読み込めませんでした。しばらくしてからもう一度お試しください。",
+  "ui_server_copies_keep": "サーバーに保存"
 }

@@ -7,6 +7,7 @@ import {
   isMemberOnlyApiError as isMemberOnlyApiResponse,
   MEMBER_ONLY_MESSAGE,
 } from "../lib/member-only";
+import { lookupServerCopy } from "../lib/server-copies";
 import {
   sabrBootstrapEndpoint,
   sabrBootstrapQueryKey,
@@ -29,15 +30,17 @@ export function streamQueryOptions(
     queryKey: streamQueryKey(url, useAuthenticatedStream, ownerId, knownLive),
     queryFn: ({ client, queryKey, signal }) => {
       repair.follow(client, queryKey);
+      // Asked alongside the stream, so a kept copy is known before the player starts; previews skip it.
+      const serverCopy = preview ? null : lookupServerCopy(url, signal);
       return fetchStream(
         url,
         useAuthenticatedStream ? "authenticated_first" : "anonymous_first",
         signal,
         knownLive,
         preview,
-      ).then((r) => {
+      ).then(async (r) => {
         preloadLiveMedia(r);
-        return mapStreamResponse(r, url);
+        return { ...mapStreamResponse(r, url), serverCopy: await serverCopy };
       });
     },
     enabled: enabled && url.startsWith("http"),
