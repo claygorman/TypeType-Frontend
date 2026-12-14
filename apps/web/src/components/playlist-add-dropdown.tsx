@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { usePlaylists } from "../hooks/use-playlists";
+import { usePlaylistMembership, usePlaylists } from "../hooks/use-playlists";
 import { useWatchLaterPlaylist } from "../hooks/use-watch-later-playlist";
 import { watchLaterResultLabel } from "../lib/watch-later-labels";
 import { toWatchLaterPayload } from "../lib/watch-later-mappers";
@@ -18,9 +18,13 @@ type Props = {
 };
 
 export function PlaylistAddDropdown({ stream, anchorEl, onClose, onSaved }: Props) {
-  const { query, create, addVideo, removeVideo, isInPlaylist } = usePlaylists();
+  const { query, create, addVideo, removeVideo } = usePlaylists();
   const watchLater = useWatchLaterPlaylist();
   const playlists = query.data ?? [];
+  const isIn = usePlaylistMembership(
+    playlists.map((p) => p.id),
+    query.isSuccess,
+  );
   const [newName, setNewName] = useState("");
   const panelRef = useRef<HTMLDivElement>(null);
   const [panelStyle, setPanelStyle] = useState<React.CSSProperties>({ visibility: "hidden" });
@@ -73,8 +77,10 @@ export function PlaylistAddDropdown({ stream, anchorEl, onClose, onSaved }: Prop
 
   function handleToggle(playlistId: string) {
     const playlist = playlists.find((p) => p.id === playlistId);
-    if (!playlist) return;
-    if (isInPlaylist(playlistId, stream.id)) {
+    const inPlaylist = isIn(playlistId, stream.id);
+    // Unknown until the playlist's videos load; adding now could save the video twice.
+    if (!playlist || inPlaylist === undefined) return;
+    if (inPlaylist) {
       removeVideo.mutate({ playlistId, videoUrl: stream.id });
       onSaved(m.ui_removed_from_playlist({ name: playlist.name }));
     } else {
@@ -137,7 +143,8 @@ export function PlaylistAddDropdown({ stream, anchorEl, onClose, onSaved }: Prop
           <PlaylistRow
             key={playlist.id}
             label={playlist.name}
-            checked={isInPlaylist(playlist.id, stream.id)}
+            checked={isIn(playlist.id, stream.id) ?? false}
+            disabled={isIn(playlist.id, stream.id) === undefined}
             onToggle={() => handleToggle(playlist.id)}
           />
         ))}

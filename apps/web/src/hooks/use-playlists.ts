@@ -1,9 +1,10 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError } from "../lib/api";
 import {
   addVideoToPlaylist,
   createPlaylist,
   deletePlaylist,
+  fetchPlaylist,
   fetchPlaylists,
   removeVideoFromPlaylist,
   reorderPlaylist,
@@ -42,6 +43,60 @@ function reorderByUrl(videos: PlaylistVideoItem[], order: string[]): PlaylistVid
     .map((url) => byUrl.get(url))
     .filter((video): video is PlaylistVideoItem => video !== undefined)
     .map((video, index) => ({ ...video, position: index }));
+}
+
+// Shown until the server's copy arrives.
+function pendingVideo(video: AddVideoPayload["video"], position: number): PlaylistVideoItem {
+  return {
+    id: video.url,
+    position,
+    channelName: "",
+    channelUrl: "",
+    channelAvatar: "",
+    viewCount: 0,
+    watchPosition: 0,
+    watched: false,
+    progressUpdatedAt: 0,
+    ...video,
+  };
+}
+
+// The list endpoint carries only each playlist's first video, so membership has to come from the
+// detail cache ([...KEY, id], shared with usePlaylist). Mutations update both so a check flips at once.
+function updateDetail(
+  qc: ReturnType<typeof useQueryClient>,
+  playlistId: string,
+  change: (videos: PlaylistVideoItem[]) => PlaylistVideoItem[],
+) {
+  const detailKey = [...KEY, playlistId];
+  const snapshot = qc.getQueryData<PlaylistItem>(detailKey);
+  if (snapshot)
+    qc.setQueryData<PlaylistItem>(detailKey, {
+      ...snapshot,
+      videos: change(snapshot.videos ?? []),
+    });
+  return { detailKey, detailSnapshot: snapshot };
+}
+
+/**
+ * Whether a video is in each playlist, from the playlists' full video lists. `undefined` while a
+ * list is still loading: callers should not let the user toggle until it is known.
+ */
+export function usePlaylistMembership(playlistIds: string[], enabled: boolean) {
+  const results = useQueries({
+    queries: playlistIds.map((id) => ({
+      queryKey: [...KEY, id],
+      queryFn: () => fetchPlaylist(id),
+      enabled,
+      staleTime: 30_000,
+    })),
+  });
+
+  return (playlistId: string, videoUrl: string): boolean | undefined => {
+    const i = playlistIds.indexOf(playlistId);
+    const data = i >= 0 ? results[i]?.data : undefined;
+    return data ? (data.videos ?? []).some((v) => v.url === videoUrl) : undefined;
+  };
 }
 
 export function usePlaylists() {
@@ -88,30 +143,19 @@ export function usePlaylists() {
           return {
             ...p,
             videoCount: (p.videoCount ?? videos.length) + 1,
-            videos: p.videos
-              ? [
-                  ...videos,
-                  {
-                    id: video.url,
-                    position: videos.length,
-                    channelName: "",
-                    channelUrl: "",
-                    channelAvatar: "",
-                    viewCount: 0,
-                    watchPosition: 0,
-                    watched: false,
-                    progressUpdatedAt: 0,
-                    ...video,
-                  },
-                ]
-              : undefined,
+            videos: p.videos ? [...videos, pendingVideo(video, videos.length)] : undefined,
           };
         }),
       );
-      return { snapshot };
+      const detail = updateDetail(qc, playlistId, (videos) => [
+        ...videos,
+        pendingVideo(video, videos.length),
+      ]);
+      return { snapshot, ...detail };
     },
     onError: (_e, _v, ctx) => {
       if (ctx?.snapshot !== undefined) qc.setQueryData(KEY, ctx.snapshot);
+      if (ctx?.detailSnapshot) qc.setQueryData(ctx.detailKey, ctx.detailSnapshot);
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
   });
@@ -133,10 +177,14 @@ export function usePlaylists() {
           };
         }),
       );
-      return { snapshot };
+      const detail = updateDetail(qc, playlistId, (videos) =>
+        videos.filter((v) => v.url !== videoUrl),
+      );
+      return { snapshot, ...detail };
     },
     onError: (_e, _v, ctx) => {
       if (ctx?.snapshot !== undefined) qc.setQueryData(KEY, ctx.snapshot);
+      if (ctx?.detailSnapshot) qc.setQueryData(ctx.detailKey, ctx.detailSnapshot);
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
   });
@@ -159,11 +207,5 @@ export function usePlaylists() {
     onSuccess: (_d, { id }) => qc.invalidateQueries({ queryKey: [...KEY, id] }),
   });
 
-  function isInPlaylist(playlistId: string, videoUrl: string): boolean {
-    if (!isAuthed) return false;
-    const pl = (query.data ?? []).find((p) => p.id === playlistId);
-    return pl?.videos?.some((v) => v.url === videoUrl) ?? false;
-  }
-
-  return { query, create, remove, rename, addVideo, removeVideo, reorder, isInPlaylist };
+  return { query, create, remove, rename, addVideo, removeVideo, reorder };
 }
